@@ -1,12 +1,13 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
-@theme {
+@theme static {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-app: #16141c;
   --color-surface: #1f1d27;
   --color-raised: #2a2733;
   --color-line: #3a3744;
+  --color-track: #3a3744;
 
   --color-fg: #f2f1f5;
   --color-muted: #a09fae;
@@ -14,9 +15,14 @@
   --color-brand: #6d4aff;
   --color-brand-hover: #8266ff;
   --color-danger: #ef5b5b;
-  ---color-success: #36c28b;
+  --color-success: #36c28b;
 
-  --animate-fade-in: fade-in o.15s ease-out;
+  --color-warn-bg: rgb(245 158 11 / 0.12);
+  --color-warn-fg: #fcd34d;
+  --color-digit: #38bdf8;
+  --color-symbol: #fbbf24;
+
+  --animate-fade-in: fade-in 0.15s ease-out;
 
   @keyframes fade-in {
     from {
@@ -29,6 +35,28 @@
       transform: none;
     }
   }
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --color-app: #f6f5fa;
+  --color-surface: #ffffff;
+  --color-raised: #eeebf6;
+  --color-line: #dcd8e8;
+  --color-track: #c9c5d6;
+
+  --color-fg: #1d1b26;
+  --color-muted: #6b6a7b;
+
+  --color-brand-hover: #5a38e6;
+  --color-danger: #d6343f;
+  --color-success: #178a5c;
+
+  --color-warn-bg: #fff4d6;
+  --color-warn-fg: #8a5a00;
+  --color-digit: #0369a1;
+  --color-symbol: #b45309;
 }
 
 html {

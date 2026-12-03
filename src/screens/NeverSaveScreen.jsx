@@ -86,7 +86,7 @@ export default function NeverSaveScreen() {
                         </p>
                     </div>
                 ) : (
-                    <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+                    <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface border border-line">
                         {sites.map((site) => (
                             <li
                                 key={site}

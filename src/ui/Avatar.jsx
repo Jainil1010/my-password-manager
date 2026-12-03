@@ -25,8 +25,8 @@ export default function Avatar({ name = "?", size = 40 }) {
             style={{
                 width: size,
                 height: size,
-                background: `${color}33`,
-                color,
+                background: `color-mix(in srgb, ${color} 20%, transparent)`,
+                color: `color-mix(in srgb, ${color} 65%, var(--color-fg))`,
                 fontSize: size * 0.42,
             }}>
             {letter}

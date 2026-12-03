@@ -28,7 +28,7 @@ export function ToastProvider({ children }) {
             {message && (
                 <div
                     role="status"
-                    className="pointer-events-none fixed bottom-4 left-1/2 z-50 max-w-[320px] -translate-x-1/2 rounded-full bg-raised px-4 py-2 text-center text-sm shadow-lh">
+                    className="pointer-events-none fixed bottom-4 left-1/2 z-50 max-w-[320px] -translate-x-1/2 rounded-full bg-raised px-4 py-2 text-center text-sm shadow-lg border border-line">
                     {message}
                 </div>
             )}

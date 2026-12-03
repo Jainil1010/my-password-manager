@@ -18,6 +18,7 @@ import {
 import ConfirmDialog from "../ui/ConfirmDialog";
 import Switch from "../ui/Switch";
 import { useSettings } from "../state/SettingsContext";
+import Segmented from "../ui/Segmented";
 
 const AUTO_LOCK_OPTIONS = [
     [1, "1 minute"],
@@ -34,7 +35,7 @@ function Group({ title, children }) {
             <h2 className="mb-1 px-1 text-xs font-medium uppercase tracking-wide text-muted">
                 {title}
             </h2>
-            <div className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+            <div className="divide-y divide-line overflow-hidden rounded-xl bg-surface border border-line">
                 {children}
             </div>
         </section>
@@ -68,7 +69,7 @@ export default function SettingsScreen() {
     const [pendingFile, setPendingFile] = useState(null);
     const [eraseOpen, setEraseOpen] = useState(false);
     const [clearNeverOpen, setClearNeverOpen] = useState(false);
-    const { settings, update } = useSettings()
+    const { settings, update } = useSettings();
 
     async function changeAutoLock(e) {
         await update({ autoLockMinutes: Number(e.target.value) });
@@ -105,6 +106,24 @@ export default function SettingsScreen() {
         <div className="flex h-full animate-fade-in flex-col">
             <ScreenHeader title="Settings" />
             <main className="flex-1 space-y-4 overflow-y-auto p-3">
+                <Group title="Appearance">
+                    <Row
+                        label="Theme"
+                        hint="Follow your system, or choose one"
+                        right={
+                            <Segmented
+                                label="Theme"
+                                value={settings.theme}
+                                onChange={(theme) => update({ theme })}
+                                options={[
+                                    ["system", "System"],
+                                    ["light", "Light"],
+                                    ["dark", "Dark"],
+                                ]}
+                            />
+                        }
+                    />
+                </Group>
                 <Group title="Security">
                     <Row
                         icon={KeyRound}

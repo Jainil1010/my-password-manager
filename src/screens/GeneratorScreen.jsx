@@ -35,12 +35,12 @@ export default function GeneratorScreen() {
                         )}
                     </div>
                     {generated.length === 0 ? (
-                        <p className="rounded-xl bg-surface px-3 py-4 text-center text-sm text-muted">
+                        <p className="rounded-xl bg-surface px-3 py-4 text-center text-sm text-muted border border-line">
                             Passwords generated in sign-up forms appear here
                             until you save them as a login.
                         </p>
                     ) : (
-                        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
+                        <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface border border-line">
                             {generated.map((g) => (
                                 <li
                                     key={g.id}

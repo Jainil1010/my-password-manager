@@ -1,42 +1,61 @@
 import { isVisible } from "../lib/fields.js";
 
 const CSS = `
-  :host { all: initial; }
+  :host {
+    all: initial;
+    --bg: #1f1d27;       --bg-hover: #2a2733;   --border: #3a3744;
+    --fg: #f2f1f5;       --muted: #a09fae;
+    --brand: #6d4aff;    --brand-hover: #8266ff;
+    --avatar-bg: #3a2f7a; --avatar-fg: #b9a8ff;
+    --code-bg: #16141c;  --btn-bg: #2a2733;     --btn-hover: #3a3744;
+    --shadow: rgba(0,0,0,.45);
+  }
+  :host([data-theme='light']) {
+    --bg: #ffffff;       --bg-hover: #f1eff8;   --border: #dcd8e8;
+    --fg: #1d1b26;       --muted: #6b6a7b;
+    --brand-hover: #5a38e6;
+    --avatar-bg: #ece8ff; --avatar-fg: #5a38e0;
+    --code-bg: #f4f2fa;  --btn-bg: #eeebf6;     --btn-hover: #e2deef;
+    --shadow: rgba(30,20,70,.2);
+  }
+
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 
   .icon { position: fixed; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px;
-          background: #6d4aff; color: #fff; display: grid; place-items: center; cursor: pointer;
+          background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer;
           box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .icon:hover { background: var(--brand-hover); }
   .icon svg { width: 14px; height: 14px; }
 
   .menu { position: fixed; width: 260px; max-height: 280px; overflow-y: auto; padding: 6px;
-          background: #1f1d27; color: #f2f1f5; border: 1px solid #3a3744; border-radius: 12px;
-          box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 13px; line-height: 1.4; }
+          background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 12px;
+          box-shadow: 0 8px 24px var(--shadow); font-size: 13px; line-height: 1.4; }
   .row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0;
          border-radius: 8px; background: transparent; color: inherit; text-align: left;
          cursor: pointer; font: inherit; }
-  .row:hover { background: #2a2733; }
+  .row:hover { background: var(--bg-hover); }
   .avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px;
-            background: #3a2f7a; color: #b9a8ff; font-weight: 600; }
+            background: var(--avatar-bg); color: var(--avatar-fg); font-weight: 600; }
   .text { display: flex; flex-direction: column; min-width: 0; }
   .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sub { color: #a09fae; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .note { padding: 8px; color: #a09fae; }
+  .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note { padding: 8px; color: var(--muted); }
 
   .banner { position: fixed; top: 16px; right: 16px; width: 300px; padding: 14px;
-            background: #1f1d27; color: #f2f1f5; border: 1px solid #3a3744; border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 13px; line-height: 1.4; }
+            background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 14px;
+            box-shadow: 0 8px 24px var(--shadow); font-size: 13px; line-height: 1.4; }
   .banner-title { font-size: 14px; font-weight: 600; }
-  .banner-text { margin-top: 4px; color: #a09fae; word-break: break-word; }
+  .banner-text { margin-top: 4px; color: var(--muted); word-break: break-word; }
   .banner-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .btn { padding: 7px 12px; border: 0; border-radius: 8px; background: #2a2733; color: #f2f1f5;
+  .btn { padding: 7px 12px; border: 0; border-radius: 8px; background: var(--btn-bg); color: var(--fg);
          cursor: pointer; font: inherit; }
-  .btn:hover { background: #3a3744; }
-  .btn.primary { background: #6d4aff; color: #fff; }
-  .btn.primary:hover { background: #8266ff; }
+  .btn:hover { background: var(--btn-hover); }
+  .btn.primary { background: var(--brand); color: #fff; }
+  .btn.primary:hover { background: var(--brand-hover); }
+
   .gen { padding: 8px; }
-  .gen-label { color: #a09fae; font-size: 12px; }
-  .gen-pw { margin: 6px 0 10px; padding: 8px; border-radius: 8px; background: #16141c;
+  .gen-label { color: var(--muted); font-size: 12px; }
+  .gen-pw { margin: 6px 0 10px; padding: 8px; border-radius: 8px; background: var(--code-bg);
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px;
             word-break: break-all; }
   .gen-actions { display: flex; gap: 6px; }
@@ -246,6 +265,10 @@ export function createOverlay() {
         banner = null;
     }
 
+    function setTheme(theme) {
+        host.setAttribute("data-theme", theme);
+    }
+
     window.addEventListener("scroll", reposition, true);
     window.addEventListener("resize", reposition);
     return {
@@ -255,5 +278,6 @@ export function createOverlay() {
         showBanner,
         hideBanner,
         reposition,
+        setTheme,
     };
 }

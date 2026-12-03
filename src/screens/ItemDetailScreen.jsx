@@ -16,7 +16,7 @@ import { copyText, copySecret } from "../lib/clipboard";
 
 function Field({ label, children, actions }) {
     return (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2.5 border border-line">
             <div className="min-w-0">
                 <p className="text-xs text-muted">{label}</p>
                 <div className="truncate text-sm">{children}</div>
@@ -151,7 +151,7 @@ export default function ItemDetailScreen() {
                     <Field label='Also used on'>{item.extraSites.join(', ')}</Field>
                 )}
                 {item.notes && (
-                    <div className="rounded-xl bg-surface px-3 py-2.5">
+                    <div className="rounded-xl bg-surface px-3 py-2.5 border border-line">
                         <p className="text-xs text-muted">Notes</p>
                         <p className="mt-1 whitespace-pre-wrap text-sm">
                             {item.notes}

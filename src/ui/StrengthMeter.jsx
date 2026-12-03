@@ -14,7 +14,7 @@ export default function StrengthMeter({ score, label }) {
                 {[1, 2, 3, 4, 5].map((n) => (
                     <div
                         key={n}
-                        className={`h-1.5 flex-1 rounded-full ${n <= score ? COLORS[score] : "bg-raised"}`}
+                        className={`h-1.5 flex-1 rounded-full ${n <= score ? COLORS[score] : "bg-line"}`}
                     />
                 ))}
             </div>

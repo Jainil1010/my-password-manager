@@ -11,7 +11,7 @@ export default function Sheet({ open, title, onClose, children }) {
             onClick={onClose}>
             <div
                 role="dialog"
-                className="max-h-[90%] w-full overflow-y-auto rounded-t-2xl bg-surface p-4"
+                className="max-h-[90%] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 border border-line"
                 onClick={(e) => e.stopPropagation()}>
                 <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-base font-semibold">{title}</h2>

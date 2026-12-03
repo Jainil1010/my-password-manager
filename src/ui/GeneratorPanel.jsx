@@ -20,9 +20,9 @@ function Colored({ text }) {
                     key={i}
                     className={
                         /\d/.test(ch)
-                            ? "text-sky-400"
+                            ? "text-digit"
                             : /[^A-Za-z0-9]/.test(ch)
-                              ? "text-amber-400"
+                              ? "text-symbol"
                               : ""
                     }>
                     {ch}

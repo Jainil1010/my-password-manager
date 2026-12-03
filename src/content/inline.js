@@ -13,6 +13,7 @@ import { send } from "./messaging";
 import { loadSettings } from "../lib/settings";
 import { startCapture } from "./capture";
 import { generatePassword } from "../lib/generator";
+import { resolveTheme } from "../lib/theme";
 
 const isSecureHere = () =>
     location.protocol === "https:" || location.hostname === "localhost";
@@ -37,16 +38,30 @@ if (isSecureHere() && window.top === window) start();
 async function start() {
     let settings = await loadSettings();
     let overlay = null;
-    const getOverlay = () => (overlay ??= createOverlay());
+    const getOverlay = () => {
+        if (!overlay) {
+            overlay = createOverlay();
+            overlay.setTheme(resolveTheme(settings.theme));
+        }
+        return overlay;
+    };
+
+    const syncOverlayTheme = () =>
+        overlay?.setTheme(resolveTheme(settings.theme));
 
     chrome.storage.onChanged.addListener((changes, area) => {
         if (area === "local" && changes.settings) {
             loadSettings().then((s) => {
                 settings = s;
+                syncOverlayTheme();
                 scan();
             });
         }
     });
+
+    window
+        .matchMedia("(prefers-color-scheme: light)")
+        .addEventListener("change", syncOverlayTheme);
 
     async function openSuggestions(field) {
         const o = getOverlay();

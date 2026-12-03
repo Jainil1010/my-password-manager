@@ -14,6 +14,7 @@ import AppRoutes from "./AppRoutes.jsx";
 import CreateVaultScreen from "./screens/CreateVaultScreen.jsx";
 import UnlockScreen from "./screens/UnlockScreen.jsx";
 import { SettingsProvider } from "./state/SettingsContext.jsx";
+import ThemeSync from "./state/ThemeSync.jsx";
 
 export default function App() {
     const [status, setStatus] = useState("loading");
@@ -58,6 +59,7 @@ export default function App() {
 
     return (
         <SettingsProvider>
+            <ThemeSync />
             <ToastProvider>
                 {status === "loading" && (
                     <div className="grid h-full place-items-center text-brand">

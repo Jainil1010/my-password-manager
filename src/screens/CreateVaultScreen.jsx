@@ -61,7 +61,7 @@ export default function CreateVaultScreen({ onCreated }) {
                 onChange={(e) => setConfirm(e.target.value)}
                 error={mismatch ? "Passwords do not match" : ""}
             />
-            <div className="flex gap-3 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300">
+            <div className="flex gap-3 rounded-xl bg-warn-bg p-3 text-sm text-warn-fg">
                 <TriangleAlert size={18} className="mt-0.5 shrink-0" />
                 <div>
                     <p>

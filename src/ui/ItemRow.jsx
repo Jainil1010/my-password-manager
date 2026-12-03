@@ -3,7 +3,7 @@ import { itemName } from "../lib/items";
 
 export default function ItemRow({ item, onOpen, action }) {
     return (
-        <div className="flex items-center gap-1 rounded-xl p-2 hover:bg-surface">
+        <div className="flex items-center gap-1 rounded-xl p-2 hover:bg-raised">
             <button
                 type="button"
                 onClick={onOpen}
