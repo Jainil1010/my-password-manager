@@ -1,8 +1,7 @@
 import { useNavigate } from "react-router";
 import { useToast } from "../ui/Toast";
 import { useVault } from "../state/VaultContext";
-import { useEffect, useRef, useState } from "react";
-import { DEFAULT_SETTINGS, loadSettings, saveSettings } from "../lib/settings";
+import { useRef, useState } from "react";
 import { removeSession, touchSession } from "../lib/session";
 import { exportBackup, importBackup } from "../lib/backup";
 import { removeData } from "../lib/storage";
@@ -18,6 +17,7 @@ import {
 } from "lucide-react";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import Switch from "../ui/Switch";
+import { useSettings } from "../state/SettingsContext";
 
 const AUTO_LOCK_OPTIONS = [
     [1, "1 minute"],
@@ -67,17 +67,8 @@ export default function SettingsScreen() {
     const fileRef = useRef(null);
     const [pendingFile, setPendingFile] = useState(null);
     const [eraseOpen, setEraseOpen] = useState(false);
-    const [settings, setSettings] = useState(DEFAULT_SETTINGS);
     const [clearNeverOpen, setClearNeverOpen] = useState(false);
-
-    useEffect(() => {
-        loadSettings().then(setSettings);
-    }, []);
-
-    async function update(partial) {
-        setSettings((s) => ({ ...s, ...partial }));
-        await saveSettings(partial);
-    }
+    const { settings, update } = useSettings()
 
     async function changeAutoLock(e) {
         await update({ autoLockMinutes: Number(e.target.value) });

@@ -13,6 +13,7 @@ import { MemoryRouter } from "react-router";
 import AppRoutes from "./AppRoutes.jsx";
 import CreateVaultScreen from "./screens/CreateVaultScreen.jsx";
 import UnlockScreen from "./screens/UnlockScreen.jsx";
+import { SettingsProvider } from "./state/SettingsContext.jsx";
 
 export default function App() {
     const [status, setStatus] = useState("loading");
@@ -56,29 +57,31 @@ export default function App() {
     }
 
     return (
-        <ToastProvider>
-            {status === "loading" && (
-                <div className="grid h-full place-items-center text-brand">
-                    <ShieldCheck size={60} />
-                </div>
-            )}
-            {status === "create" && (
-                <CreateVaultScreen onCreated={handleUnlocked} />
-            )}
-            {status === "unlock" && (
-                <UnlockScreen onUnlocked={handleUnlocked} />
-            )}
-            {status === "unlocked" && (
-                <VaultProvider
-                    initialVault={currentSession.vault}
-                    cryptoKey={currentSession.key}
-                    onLock={handleLock}
-                    onKeyChanged={handleKeyChanged}>
-                    <MemoryRouter>
-                        <AppRoutes />
-                    </MemoryRouter>
-                </VaultProvider>
-            )}
-        </ToastProvider>
+        <SettingsProvider>
+            <ToastProvider>
+                {status === "loading" && (
+                    <div className="grid h-full place-items-center text-brand">
+                        <ShieldCheck size={60} />
+                    </div>
+                )}
+                {status === "create" && (
+                    <CreateVaultScreen onCreated={handleUnlocked} />
+                )}
+                {status === "unlock" && (
+                    <UnlockScreen onUnlocked={handleUnlocked} />
+                )}
+                {status === "unlocked" && (
+                    <VaultProvider
+                        initialVault={currentSession.vault}
+                        cryptoKey={currentSession.key}
+                        onLock={handleLock}
+                        onKeyChanged={handleKeyChanged}>
+                        <MemoryRouter>
+                            <AppRoutes />
+                        </MemoryRouter>
+                    </VaultProvider>
+                )}
+            </ToastProvider>
+        </SettingsProvider>
     );
 }

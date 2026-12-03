@@ -8,6 +8,9 @@ export const DEFAULT_SETTINGS = {
     neverSaveSites: [],
     generatorLength: 20,
     generatorSymbols: true,
+    clipboardClearSeconds: 30,
+    allowPasswordCopy: true,
+    theme: "system",
 };
 
 export async function loadSettings() {
