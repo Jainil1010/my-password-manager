@@ -36,7 +36,7 @@ export default function CreateVaultScreen({ onCreated }) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="flex h-full animate-fade-in flex-col gap-4 overflow-y-auto p-6">
+            className="flex h-full flex-col gap-4 overflow-y-auto p-6">
             <div className="text-center">
                 <div className="mx-auto mb-3 grid h-14 place-items-center rounded-2xl bg-brand/15 text-brand">
                     <ShieldCheck size={30} />

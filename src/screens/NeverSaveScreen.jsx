@@ -42,7 +42,7 @@ export default function NeverSaveScreen() {
     if (!sites) return null;
 
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader
                 title="Never-save list"
                 actions={

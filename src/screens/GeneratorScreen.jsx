@@ -17,7 +17,7 @@ export default function GeneratorScreen() {
         toast("Password copied");
     }
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader title="Password generator" />
             <main className="flex-1 space-y-5 overflow-y-auto p-3">
                 <GeneratorPanel useLabel="Copy password" onUse={copy} />

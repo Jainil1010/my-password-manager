@@ -1,7 +1,7 @@
-import { useNavigate } from "react-router";
 import IconButton from "./IconButton";
 import { ChevronLeft } from "lucide-react";
 import { useEscape } from "./useEscape";
+import { useNav } from "../lib/useNav";
 
 export default function ScreenHeader({
     title,
@@ -9,12 +9,12 @@ export default function ScreenHeader({
     escapeBack = true,
     actions,
 }) {
-    const navigate = useNavigate();
-    useEscape(back && escapeBack, () => navigate(-1));
+    const nav = useNav()
+    useEscape(back && escapeBack, () => nav.back());
     return (
         <header className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-2">
             {back && (
-                <IconButton label="Back" onClick={() => navigate(-1)}>
+                <IconButton label="Back" onClick={() => nav.back()}>
                     <ChevronLeft size={20} />
                 </IconButton>
             )}

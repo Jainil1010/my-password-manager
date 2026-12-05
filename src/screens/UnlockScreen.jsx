@@ -36,7 +36,7 @@ export default function UnlockScreen({ onUnlocked }) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="flex h-full animate-fade-in flex-col justify-center gap-4 p-6">
+            className="flex h-full flex-col justify-center gap-4 p-6">
             <div className="text-center">
                 <div className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-brand/15 text-brand">
                     <Lock size={28} />

@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { useToast } from "../ui/Toast";
 import { useVault } from "../state/VaultContext";
 import { useRef, useState } from "react";
@@ -19,6 +18,7 @@ import ConfirmDialog from "../ui/ConfirmDialog";
 import Switch from "../ui/Switch";
 import { useSettings } from "../state/SettingsContext";
 import Segmented from "../ui/Segmented";
+import { useNav } from "../lib/useNav";
 
 const AUTO_LOCK_OPTIONS = [
     [1, "1 minute"],
@@ -62,7 +62,7 @@ function Row({ icon: Icon, label, hint, onClick, right, danger = false }) {
 }
 
 export default function SettingsScreen() {
-    const navigate = useNavigate();
+    const nav = useNav()
     const toast = useToast();
     const { lock } = useVault();
     const fileRef = useRef(null);
@@ -103,7 +103,7 @@ export default function SettingsScreen() {
     }
 
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader title="Settings" />
             <main className="flex-1 space-y-4 overflow-y-auto p-3">
                 <Group title="Appearance">
@@ -128,7 +128,7 @@ export default function SettingsScreen() {
                     <Row
                         icon={KeyRound}
                         label="Change master password"
-                        onClick={() => navigate("/change-password")}
+                        onClick={() => nav.push("/change-password")}
                         right={
                             <ChevronRight size={16} className="text-muted" />
                         }
@@ -200,7 +200,7 @@ export default function SettingsScreen() {
                     <Row
                         label="Never save list"
                         hint={`${settings.neverSaveSites.length} site(s). Tap to clear`}
-                        onClick={() => navigate("/never-save")}
+                        onClick={() => nav.push("/never-save")}
                         right={
                             <ChevronRight size={16} className="text-muted" />
                         }
@@ -254,7 +254,7 @@ export default function SettingsScreen() {
                     <Row
                         icon={KeyRound}
                         label="Password generator"
-                        onClick={() => navigate("/generator")}
+                        onClick={() => nav.push("/generator")}
                         right={
                             <ChevronRight size={16} className="text-muted" />
                         }

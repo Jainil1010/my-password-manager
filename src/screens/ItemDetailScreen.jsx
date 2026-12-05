@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import { useToast } from "../ui/Toast";
 import { useActiveTab } from "../lib/useActiveTab";
 import { useVault } from "../state/VaultContext";
@@ -13,6 +13,7 @@ import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { copyText, copySecret } from "../lib/clipboard";
+import { useNav } from "../lib/useNav";
 
 function Field({ label, children, actions }) {
     return (
@@ -28,7 +29,7 @@ function Field({ label, children, actions }) {
 
 export default function ItemDetailScreen() {
     const { id } = useParams();
-    const navigate = useNavigate();
+    const nav = useNav()
     const toast = useToast();
     const tab = useActiveTab();
     const { getItem, deleteItem } = useVault();
@@ -60,14 +61,14 @@ export default function ItemDetailScreen() {
     }
 
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader
                 title={itemName(item)}
                 actions={
                     <>
                         <IconButton
                             label="Edit"
-                            onClick={() => navigate(`/edit/${item.id}`)}>
+                            onClick={() => nav.push(`/edit/${item.id}`)}>
                             <Pencil size={18} />
                         </IconButton>
                         <IconButton

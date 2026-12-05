@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { useToast } from "../ui/Toast";
 import { useVault } from "../state/VaultContext";
 import { useState } from "react";
@@ -9,9 +8,10 @@ import Button from "../ui/Button";
 import { exportBackup } from "../lib/backup";
 import PasswordInput from "../ui/PasswordInput";
 import StrengthMeter from "../ui/StrengthMeter";
+import { useNav } from "../lib/useNav";
 
 export default function ChangePasswordScreen() {
-    const navigate = useNavigate();
+    const nav = useNav();
     const toast = useToast();
     const { changeMasterPassword } = useVault();
     const [current, setCurrent] = useState("");
@@ -47,7 +47,7 @@ export default function ChangePasswordScreen() {
 
     if (done)
         return (
-            <div className="flex h-full animate-fade-in flex-col">
+            <div className="flex h-full flex-col">
                 <ScreenHeader title="Master password changed" back={false} />
                 <main className="flex flex-col items-center gap-4 p-6 text-center">
                     <div className="grid h-14 w-14 place-items-center rounded-2xl bg-success/15 text-success">
@@ -69,14 +69,14 @@ export default function ChangePasswordScreen() {
                     <Button
                         variant="secondary"
                         className="w-full"
-                        onClick={() => navigate("/", { replace: true })}>
+                        onClick={() => nav.push("/", { replace: true })}>
                         Done
                     </Button>
                 </main>
             </div>
         );
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader title="Change master password" />
             <form
                 onSubmit={handleSubmit}

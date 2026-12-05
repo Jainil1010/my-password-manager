@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { useVault } from "../state/VaultContext";
 import { useToast } from "../ui/Toast";
 import { useActiveTab } from "../lib/useActiveTab";
@@ -11,10 +10,11 @@ import IconButton from "../ui/IconButton";
 import ItemRow from "../ui/ItemRow";
 import Button from "../ui/Button";
 import { useEscape } from "../ui/useEscape";
+import { useNav } from "../lib/useNav";
 
 export default function HomeScreen() {
     const { items } = useVault();
-    const navigate = useNavigate();
+    const nav = useNav()
     const toast = useToast();
     const tab = useActiveTab();
     const [query, setQuery] = useState("");
@@ -46,7 +46,7 @@ export default function HomeScreen() {
     }
 
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <header className="flex items-center gap-2 px-3 pb-2 pt-3">
                 <div className="relative flex-1">
                     <Search
@@ -64,13 +64,13 @@ export default function HomeScreen() {
                 <button
                     type="button"
                     title="Add login"
-                    onClick={() => navigate("/new")}
+                    onClick={() => nav.push("/new")}
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand text-white transition-colors hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                     <Plus size={20} />
                 </button>
                 <IconButton
                     label="Settings"
-                    onClick={() => navigate("/settings")}>
+                    onClick={() => nav.push("/settings")}>
                     <Settings size={20} />
                 </IconButton>
             </header>
@@ -86,7 +86,7 @@ export default function HomeScreen() {
                                     <ItemRow
                                         item={item}
                                         onOpen={() =>
-                                            navigate(`/item/${item.id}`)
+                                            nav.push(`/item/${item.id}`)
                                         }
                                         action={
                                             <Button
@@ -117,7 +117,7 @@ export default function HomeScreen() {
                         </p>
                         <Button
                             className="mt-4"
-                            onClick={() => navigate("/new")}>
+                            onClick={() => nav.push("/new")}>
                             Add a login
                         </Button>
                     </div>
@@ -136,7 +136,7 @@ export default function HomeScreen() {
                                     <ItemRow
                                         item={item}
                                         onOpen={() =>
-                                            navigate(`/item/${item.id}`)
+                                            nav.push(`/item/${item.id}`)
                                         }
                                     />
                                 </li>

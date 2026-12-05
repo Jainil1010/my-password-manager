@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useParams } from "react-router";
 import { useToast } from "../ui/Toast";
 import { useActiveTab } from "../lib/useActiveTab";
 import { useVault } from "../state/VaultContext";
@@ -13,11 +13,12 @@ import Sheet from "../ui/Sheet";
 import GeneratorPanel from "../ui/GeneratorPanel";
 import { useEscape } from "../ui/useEscape";
 import ConfirmDialog from "../ui/ConfirmDialog";
+import { useNav } from "../lib/useNav";
 
 export default function ItemFormScreen() {
     const { id } = useParams();
     const isEdit = Boolean(id);
-    const navigate = useNavigate();
+    const nav = useNav()
     const toast = useToast();
     const tab = useActiveTab();
     const { getItem, addItem, updateItem } = useVault();
@@ -73,11 +74,11 @@ export default function ItemFormScreen() {
             if (isEdit) {
                 await updateItem(id, data);
                 toast("Changes saved");
-                navigate(-1);
+                nav.back();
             } else {
                 const item = await addItem(data);
                 toast("Login added");
-                navigate(`/iten/${item.id}`, { replace: true });
+                nav.push(`/iten/${item.id}`, { replace: true });
             }
         } finally {
             setSaving(false);
@@ -85,7 +86,7 @@ export default function ItemFormScreen() {
     }
 
     return (
-        <div className="flex h-full animate-fade-in flex-col">
+        <div className="flex h-full flex-col">
             <ScreenHeader
                 title={isEdit ? "Edit login" : "New login"}
                 escapeBack={!dirty}
@@ -177,7 +178,7 @@ export default function ItemFormScreen() {
                 message="You have unsaved changes on this login."
                 confirmLabel="Discard"
                 danger
-                onConfirm={() => navigate(-1)}
+                onConfirm={() => nav.back()}
                 onCancle={() => setDiscardOpen(false)}
             />
         </div>
