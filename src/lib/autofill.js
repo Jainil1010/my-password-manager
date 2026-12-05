@@ -14,11 +14,15 @@ export async function fillItemOnTab(item, tab) {
                 "This pgae is not secure (no HTTPS). Autofill is turned off here.",
         };
     try {
-        const result = await chrome.tabs.sendMessage(tab.id, {
-            type: "FILL_CREDENTIALS",
-            username: item.username || "",
-            password: item.password,
-        });
+        const result = await chrome.tabs.sendMessage(
+            tab.id,
+            {
+                type: "FILL_CREDENTIALS",
+                username: item.username || "",
+                password: item.password,
+            },
+            { frameId: 0 },
+        );
         if (!result?.ok)
             return {
                 ok: false,

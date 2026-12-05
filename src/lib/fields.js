@@ -1,12 +1,22 @@
-const USER_HINT = /user|e-?mail|login|identifier|account|phone/i;
+const USER_HINT =
+    /user|usuario|utilisateur|identifiant|benutzer|nutzer|e-?mail|correo|courriel|login|log-?in|identifier|account|konto|compte|cuenta|phone|mobile|tel[eé]fono|member|customer|employee|student|enrol|roll\s?(no|number)|registration|contact/i;
+const NEGATIVE_HINT =
+    /search|query|coupon|promo|newsletter|subscribe|comment|message|first\s?name|last\s?name|full\s?name|company|address|city|zip|postal|otp|one[- ]?time|verification|captcha|card|cvv|amount|quantity|qty/i;
 const LOGIN_URL_HINT =
     /login|log-in|signin|sign-in|sign_in|auth|account|sso|identity|session/i;
-const POLL_MS = 300;
-const MAX_WAIT_MS = 120000;
 const SIGNUP_URL_HINT =
     /sign-?up|register|registration|join|create-?account|new-?account|enroll/i;
-const autocompleteTokens = (el) =>
-    (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/);
+const LOGIN_FORM_HINT = /login|log-in|signin|sign-in|auth|session|credential/i;
+const LOGIN_BUTTON =
+    /sign\s?in|log\s?in|login|continue|next|submit|verify|proceed/i;
+const OTHER_BUTTON =
+    /subscribe|newsletter|sign\s?up|join|get\s?started|search|register|create/i;
+
+const PASSIVE_THRESHOLD = 6;
+const ACTIVE_THRESHOLD = 3;
+
+const POLL_MS = 300;
+const MAX_WAIT_MS = 120000;
 
 export function isVisible(el) {
     const style = window.getComputedStyle(el);
@@ -32,14 +42,26 @@ export function queryAllDeep(selector, root = document) {
     return found;
 }
 
-const hintText = (el) =>
-    `${el.name} ${el.id} ${el.getAttribute("aria-label") || ""} ${el.placeholder}`;
+const autocompleteTokens = (el) =>
+    (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/);
 
-const autocompleteHasUsername = (el) =>
-    (el.getAttribute("autocomplete") || "")
-        .toLowerCase()
-        .split(/\s+/)
-        .includes("username");
+function labelText(el) {
+    const parts = [
+        el.name,
+        el.id,
+        el.placeholder,
+        el.title,
+        el.getAttribute("aria-label"),
+    ];
+    for (const label of el.labels || []) parts.push(label.textContent);
+    const labelledBy = el.getAttribute("aria-labelledby");
+    if (labelledBy) {
+        const root = el.getRootNode();
+        for (const id of labelledBy.split(/\s+/))
+            parts.push(root.getElementById?.(id)?.textContent);
+    }
+    return parts.filter(Boolean).join(" ").slice(0, 300);
+}
 
 function looksLikeSearch(el) {
     return (
@@ -47,7 +69,7 @@ function looksLikeSearch(el) {
         el.name === "q" ||
         el.getAttribute("role") === "searchbox" ||
         Boolean(el.closest('[role="search"]')) ||
-        /search|query/i.test(hintText(el))
+        /search|query/i.test(labelText(el))
     );
 }
 
@@ -59,6 +81,56 @@ function isUsable(el) {
         !el.readOnly &&
         !looksLikeSearch(el)
     );
+}
+
+const buttonText = (b) =>
+    `${b.textContent || ""} ${b.value || ""} ${b.getAttribute("aria-label") || ""}`;
+
+function usernameScore(el) {
+    const text = labelText(el);
+    let score = 0;
+
+    if (autocompleteTokens(el).includes("username")) score += 5;
+    if (el.type === "email") score += 2;
+    if (USER_HINT.test(text)) score += 3;
+    if (LOGIN_URL_HINT.test(`${location.hostname}${location.pathname}`))
+        score += 2;
+    if (NEGATIVE_HINT.test(text)) score -= 6;
+
+    const form =
+        el.form || el.closest('form, [role="form"], [role="dialog"], dialog');
+    if (form) {
+        const meta = `${form.id} ${typeof form.className === "string" ? form.className : ""} ${form.getAttribute("action") || ""}`;
+        if (LOGIN_FORM_HINT.test(meta)) score += 2;
+        if ([...form.querySelectorAll("input")].filter(isUsable).length === 1)
+            score += 1;
+
+        const buttons = [
+            ...form.querySelectorAll(
+                'button, input[type="submit"], input[type="button"], [role="button"]',
+            ),
+        ]
+            .filter(isVisible)
+            .map(buttonText);
+        if (buttons.some((t) => LOGIN_BUTTON.test(t))) score += 2;
+        if (buttons.some((t) => OTHER_BUTTON.test(t))) score -= 4;
+    }
+
+    return score;
+}
+
+export function explainInput(el) {
+    return {
+        type: el.type,
+        name: el.name,
+        id: el.id,
+        autocomplete: el.getAttribute("autocomplete") || "",
+        label: labelText(el).slice(0, 60),
+        visible: isVisible(el),
+        usable: isUsable(el),
+        search: looksLikeSearch(el),
+        score: usernameScore(el),
+    };
 }
 
 export function findPasswordField() {
@@ -79,42 +151,50 @@ export function findUsernameField(pwField, { passive = false } = {}) {
                     Node.DOCUMENT_POSITION_FOLLOWING) !==
                     0,
         );
-        const closest = (test) => [...before].reverse().find(test);
-        return (
-            closest((el) =>
-                autocompleteTokens(el).some(
-                    (t) => t === "username" || t === "email",
-                ),
-            ) ||
-            closest((el) => el.type === "email") ||
-            before[before.length - 1] ||
-            null
-        );
+        const ranked = before
+            .map((el, index) => ({ el, index, score: usernameScore(el) }))
+            .sort((a, b) => b.score - a.score || b.index - a.index);
+        return ranked[0]?.el || null;
     }
-    const all = queryAllDeep("input").filter(isUsable);
-    const strong = all.find(autocompleteHasUsername);
-    if (strong) return strong;
-    if (
-        passive &&
-        !LOGIN_URL_HINT.test(`${location.hostname}${location.pathname}`)
-    )
-        return null;
-    return (
-        all.find((el) => el.type === "email") ||
-        all.find((el) => USER_HINT.test(hintText(el))) ||
-        null
-    );
+    const threshold = passive ? PASSIVE_THRESHOLD : ACTIVE_THRESHOLD;
+    const best = queryAllDeep("input")
+        .filter(isUsable)
+        .map((el) => ({ el, score: usernameScore(el) }))
+        .sort((a, b) => b.score - a.score)[0];
+    return best && best.score >= threshold ? best.el : null;
 }
 
-export function detectInlineFields() {
-    const pwFields = queryAllDeep('input[type="password"]').filter(
+export function findNewPasswordFields() {
+    const all = queryAllDeep('input[type="password"]').filter(
         (el) => isVisible(el) && !el.disabled,
     );
-    if (pwFields.length > 1) return [];
-    const pw = pwFields[0] || null;
+    const explicit = all.filter((el) =>
+        autocompleteTokens(el).includes("new-password"),
+    );
+    if (explicit.length > 0) return explicit;
+    const notCurrent = all.filter(
+        (el) => !autocompleteTokens(el).includes("current-password"),
+    );
+    if (notCurrent.length === 3) return notCurrent.slice(1);
+    if (notCurrent.length >= 2) return notCurrent;
+    if (
+        notCurrent.length === 1 &&
+        SIGNUP_URL_HINT.test(`${location.hostname}${location.pathname}`)
+    ) {
+        return notCurrent;
+    }
+    return [];
+}
+
+export function detectInlineTarget() {
+    const newFields = findNewPasswordFields();
+    if (newFields.length > 0)
+        return { kind: "signup", field: newFields[0], newFields };
+
+    const pw = findPasswordField();
     const user = findUsernameField(pw, { passive: true });
     const field = user || pw;
-    return field ? [field] : [];
+    return field ? { kind: "login", field } : null;
 }
 
 export function setFieldValue(input, value) {
@@ -165,6 +245,7 @@ export function fillCredentials(username, password) {
     stopWatching();
     const first = attempt();
     if (first.done) return { ok: true, filled: first.filled };
+
     const startedAt = Date.now();
     fillTimer = setInterval(() => {
         const next = attempt();
@@ -178,36 +259,6 @@ export function fillCredentials(username, password) {
             stopWatching();
         }
     }, POLL_MS);
+
     return { ok: true, waiting: true, filled: first.filled || "nothing" };
-}
-
-export function findNewPasswordFields() {
-    const all = queryAllDeep('input[type="password"]').filter(
-        (el) => isVisible(el) && !el.disabled,
-    );
-    const explicit = all.filter((el) =>
-        autocompleteTokens(el).includes("new-password"),
-    );
-    if (explicit.length > 0) return explicit;
-    const notCurrent = all.filter(
-        (el) => !autocompleteTokens(el).includes("current-password"),
-    );
-    if (notCurrent.length === 3) return notCurrent.slice(1);
-    if (notCurrent.length >= 2) return notCurrent;
-    if (
-        notCurrent.length === 1 &&
-        SIGNUP_URL_HINT.test(`${location.hostname}${location.pathname}`)
-    )
-        return notCurrent;
-    return [];
-}
-
-export function detectInlineTarget() {
-    const newFields = findNewPasswordFields();
-    if (newFields.length > 0)
-        return { kind: "signup", field: newFields[0], newFields };
-    const pw = findPasswordField();
-    const user = findUsernameField(pw, { passive: true });
-    const field = user || pw;
-    return field ? { kind: "login", field } : null;
 }

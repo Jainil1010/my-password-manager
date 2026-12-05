@@ -14,9 +14,11 @@ import { loadSettings } from "../lib/settings";
 import { startCapture } from "./capture";
 import { generatePassword } from "../lib/generator";
 import { resolveTheme } from "../lib/theme";
+import "./debug";
 
 const isSecureHere = () =>
     location.protocol === "https:" || location.hostname === "localhost";
+const isTop = window.top === window;
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return;
@@ -24,6 +26,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg?.type === "PING")
         sendResponse({ ok: true, host: location.hostname });
     if (msg?.type === "FILL_CREDENTIALS") {
+        if (!isTop) return;
         sendResponse(
             fillCredentials(
                 String(msg.username || ""),
@@ -33,7 +36,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
 });
 
-if (isSecureHere() && window.top === window) start();
+const tinyFrame =
+    !isTop && (window.innerWidth < 200 || window.innerHeight < 120);
+
+if (isSecureHere() && !tinyFrame) start();
 
 async function start() {
     let settings = await loadSettings();
@@ -62,6 +68,14 @@ async function start() {
     window
         .matchMedia("(prefers-color-scheme: light)")
         .addEventListener("change", syncOverlayTheme);
+
+    async function onIconClick(field) {
+        const target = detectInlineTarget();
+        if (!target) return;
+        if (target.kind === "signup")
+            return openGenerator(field, target.newFields);
+        return openSuggestions(field);
+    }
 
     async function openSuggestions(field) {
         const o = getOverlay();
@@ -96,14 +110,6 @@ async function start() {
                 }),
             ),
         );
-    }
-
-    async function onIconClick(field) {
-        const target = detectInlineTarget();
-        if (!target) return;
-        if (target.kind === "signup")
-            return openGenerator(field, target.newFields);
-        return openSuggestions(field);
     }
 
     const makePassword = () =>
@@ -193,6 +199,6 @@ async function start() {
     });
     window.addEventListener("focusin", scheduleScan, true);
 
-    startCapture({ getOverlay, getSettings: () => settings });
+    if (isTop) startCapture({ getOverlay, getSettings: () => settings });
     scan();
 }

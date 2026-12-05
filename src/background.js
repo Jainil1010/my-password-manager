@@ -9,6 +9,13 @@ import { saveVault } from "./lib/vault";
 
 const CLIPBOARD_ALARM = "clear-clipboard";
 const MIN_ALARM_SECONDS = 30;
+const FRAME_MESSAGES = new Set([
+    "GET_STATUS",
+    "GET_SUGGESTIONS",
+    "GET_CREDENTIALS",
+    "OPEN_POPUP",
+    "GENERATED",
+]);
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === ALARM_NAME) {
@@ -39,7 +46,9 @@ async function handleMessage(msg, sender) {
     if (sender.id !== chrome.runtime.id) return { ok: false };
     if (sender.url?.startsWith(chrome.runtime.getURL("")))
         return handleExtensionPageMessage(msg);
-    if (!sender.tab || sender.frameId !== 0) return { ok: false };
+    if (!sender.tab) return { ok: false };
+    const isTopFrame = sender.frameId === 0
+    if (!isTopFrame && !FRAME_MESSAGES.has(msg?.type)) return { ok: false }
     const pageUrl = sender.url;
     if (!pageUrl || !isSecurePage(pageUrl)) return { ok: false };
     const tabId = sender.tab.id;
@@ -171,11 +180,15 @@ async function fillBestMatch(tab) {
     }
     const item = matches[0];
     try {
-        const result = await chrome.tabs.sendMessage(tab.id, {
-            type: "FILL_CREDENTIALS",
-            username: item.username || "",
-            password: item.password,
-        });
+        const result = await chrome.tabs.sendMessage(
+            tab.id,
+            {
+                type: "FILL_CREDENTIALS",
+                username: item.username || "",
+                password: item.password,
+            },
+            { frameId: 0 },
+        );
         flash(result?.ok ? "OK" : "!");
     } catch {
         flash("!");
