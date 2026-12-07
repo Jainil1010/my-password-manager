@@ -15,6 +15,7 @@ import CreateVaultScreen from "./screens/CreateVaultScreen.jsx";
 import UnlockScreen from "./screens/UnlockScreen.jsx";
 import { SettingsProvider } from "./state/SettingsContext.jsx";
 import ThemeSync from "./state/ThemeSync.jsx";
+import { Delayed, HomeSkeleton } from "./ui/skeletons.jsx";
 
 export default function App() {
     const [status, setStatus] = useState("loading");
@@ -62,9 +63,9 @@ export default function App() {
             <ThemeSync />
             <ToastProvider>
                 {status === "loading" && (
-                    <div className="grid h-full place-items-center text-brand">
-                        <ShieldCheck size={60} />
-                    </div>
+                    <Delayed ms={150}>
+                        <HomeSkeleton />
+                    </Delayed>
                 )}
                 {status === "create" && (
                     <CreateVaultScreen onCreated={handleUnlocked} />

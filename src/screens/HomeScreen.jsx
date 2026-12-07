@@ -1,7 +1,7 @@
 import { useVault } from "../state/VaultContext";
 import { useToast } from "../ui/Toast";
 import { useActiveTab } from "../lib/useActiveTab";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { matchItems } from "../lib/match";
 import { itemName } from "../lib/items";
 import { fillItemOnTab } from "../lib/autofill";
@@ -11,14 +11,15 @@ import ItemRow from "../ui/ItemRow";
 import Button from "../ui/Button";
 import { useEscape } from "../ui/useEscape";
 import { useNav } from "../lib/useNav";
+import { preloadScreens } from "../lib/preload";
 
 export default function HomeScreen() {
     const { items } = useVault();
-    const nav = useNav()
+    const nav = useNav();
     const toast = useToast();
     const tab = useActiveTab();
     const [query, setQuery] = useState("");
-    useEscape(query !== '', () => setQuery(''))
+    useEscape(query !== "", () => setQuery(""));
     const suggestions = useMemo(
         () => (tab?.url ? matchItems(items, tab.url) : []),
         [items, tab],
@@ -44,6 +45,10 @@ export default function HomeScreen() {
         toast("Filled");
         setTimeout(() => window.close(), 500);
     }
+
+    useEffect(() => {
+        preloadScreens();
+    }, []);
 
     return (
         <div className="flex h-full flex-col">

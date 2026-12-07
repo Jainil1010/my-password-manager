@@ -178,3 +178,31 @@ html[data-nav='fade']::view-transition-new(screen) {
     animation: none !important;
   }
 }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-raised);
+  border-radius: 8px;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-fg) 9%, transparent), transparent);
+  animation: skeletion-shimmer 1.3s infinite;
+}
+
+@keyframes skeletion-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}

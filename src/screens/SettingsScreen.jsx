@@ -19,6 +19,7 @@ import Switch from "../ui/Switch";
 import { useSettings } from "../state/SettingsContext";
 import Segmented from "../ui/Segmented";
 import { useNav } from "../lib/useNav";
+import { Delayed, SettingsSkeleton } from "../ui/skeletons";
 
 const AUTO_LOCK_OPTIONS = [
     [1, "1 minute"],
@@ -62,14 +63,14 @@ function Row({ icon: Icon, label, hint, onClick, right, danger = false }) {
 }
 
 export default function SettingsScreen() {
-    const nav = useNav()
+    const nav = useNav();
     const toast = useToast();
     const { lock } = useVault();
     const fileRef = useRef(null);
     const [pendingFile, setPendingFile] = useState(null);
     const [eraseOpen, setEraseOpen] = useState(false);
     const [clearNeverOpen, setClearNeverOpen] = useState(false);
-    const { settings, update } = useSettings();
+    const { settings, update, loaded } = useSettings();
 
     async function changeAutoLock(e) {
         await update({ autoLockMinutes: Number(e.target.value) });
@@ -106,203 +107,230 @@ export default function SettingsScreen() {
         <div className="flex h-full flex-col">
             <ScreenHeader title="Settings" />
             <main className="flex-1 space-y-4 overflow-y-auto p-3">
-                <Group title="Appearance">
-                    <Row
-                        label="Theme"
-                        hint="Follow your system, or choose one"
-                        right={
-                            <Segmented
+                {!loaded ? (
+                    <Delayed ms={120}>
+                        <SettingsSkeleton />
+                    </Delayed>
+                ) : (
+                    <>
+                        <Group title="Appearance">
+                            <Row
                                 label="Theme"
-                                value={settings.theme}
-                                onChange={(theme) => update({ theme })}
-                                options={[
-                                    ["system", "System"],
-                                    ["light", "Light"],
-                                    ["dark", "Dark"],
-                                ]}
+                                hint="Follow your system, or choose one"
+                                right={
+                                    <Segmented
+                                        label="Theme"
+                                        value={settings.theme}
+                                        onChange={(theme) => update({ theme })}
+                                        options={[
+                                            ["system", "System"],
+                                            ["light", "Light"],
+                                            ["dark", "Dark"],
+                                        ]}
+                                    />
+                                }
                             />
-                        }
-                    />
-                </Group>
-                <Group title="Security">
-                    <Row
-                        icon={KeyRound}
-                        label="Change master password"
-                        onClick={() => nav.push("/change-password")}
-                        right={
-                            <ChevronRight size={16} className="text-muted" />
-                        }
-                    />
-                    <Row
-                        label="Auto-lock"
-                        hint="Lock after no activity"
-                        right={
-                            <select
-                                value={settings.autoLockMinutes}
-                                onChange={changeAutoLock}
-                                className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
-                                {AUTO_LOCK_OPTIONS.map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                        {label}
-                                    </option>
-                                ))}
-                            </select>
-                        }
-                    />
-                    <Row icon={Lock} label="Lock now" onClick={lock} />
-                    <Row
-                        label="Clear clipboard"
-                        hint="After copying a password"
-                        right={
-                            <select
-                                value={settings.clipboardClearSeconds}
-                                onChange={(e) =>
-                                    update({
-                                        clipboardClearSeconds: Number(
-                                            e.target.value,
+                        </Group>
+                        <Group title="Security">
+                            <Row
+                                icon={KeyRound}
+                                label="Change master password"
+                                onClick={() => nav.push("/change-password")}
+                                right={
+                                    <ChevronRight
+                                        size={16}
+                                        className="text-muted"
+                                    />
+                                }
+                            />
+                            <Row
+                                label="Auto-lock"
+                                hint="Lock after no activity"
+                                right={
+                                    <select
+                                        value={settings.autoLockMinutes}
+                                        onChange={changeAutoLock}
+                                        className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
+                                        {AUTO_LOCK_OPTIONS.map(
+                                            ([value, label]) => (
+                                                <option
+                                                    key={value}
+                                                    value={value}>
+                                                    {label}
+                                                </option>
+                                            ),
+                                        )}
+                                    </select>
+                                }
+                            />
+                            <Row icon={Lock} label="Lock now" onClick={lock} />
+                            <Row
+                                label="Clear clipboard"
+                                hint="After copying a password"
+                                right={
+                                    <select
+                                        value={settings.clipboardClearSeconds}
+                                        onChange={(e) =>
+                                            update({
+                                                clipboardClearSeconds: Number(
+                                                    e.target.value,
+                                                ),
+                                            })
+                                        }
+                                        className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
+                                        <option value={0}>Never</option>
+                                        <option value={30}>30 seconds</option>
+                                        <option value={60}>1 minute</option>
+                                        <option value={120}>2 minutes</option>
+                                    </select>
+                                }
+                            />
+                        </Group>
+                        <Group title="Autofill">
+                            <Row
+                                label="Inline suggestions"
+                                hint="Show a key icon in login fields"
+                                right={
+                                    <Switch
+                                        label="Inline suggestions"
+                                        checked={settings.inlineSuggestions}
+                                        onChange={(v) =>
+                                            update({ inlineSuggestions: v })
+                                        }
+                                    />
+                                }
+                            />
+                            <Row
+                                label="Offer to save logins"
+                                hint="Ask after you sign in"
+                                right={
+                                    <Switch
+                                        label="Offer to save logins"
+                                        checked={settings.offerToSave}
+                                        onChange={(v) =>
+                                            update({ offerToSave: v })
+                                        }
+                                    />
+                                }
+                            />
+                            <Row
+                                label="Never save list"
+                                hint={`${settings.neverSaveSites.length} site(s). Tap to clear`}
+                                onClick={() => nav.push("/never-save")}
+                                right={
+                                    <ChevronRight
+                                        size={16}
+                                        className="text-muted"
+                                    />
+                                }
+                            />
+                            <Row
+                                label="Keyboard shortcut"
+                                hint="Fill the login on this page. Tap to change it"
+                                onClick={() =>
+                                    chrome.tabs.create({
+                                        url: "chrome://extensions/shortcuts",
+                                    })
+                                }
+                            />
+                        </Group>
+                        <Group title="Generated passwords">
+                            <Row
+                                label="Length"
+                                hint="Form password made in sign-up forms"
+                                right={
+                                    <select
+                                        value={settings.generatorLength}
+                                        onChange={(e) =>
+                                            update({
+                                                generatorLength: Number(
+                                                    e.target.value,
+                                                ),
+                                            })
+                                        }
+                                        className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
+                                        {[12, 16, 20, 24, 32, 48].map((n) => (
+                                            <option key={n} value={n}>
+                                                {n} characters
+                                            </option>
+                                        ))}
+                                    </select>
+                                }
+                            />
+                            <Row
+                                label="Include symbols"
+                                hint="Turn off is a site rejects special characters"
+                                right={
+                                    <Switch
+                                        label="Include symbols"
+                                        checked={settings.generatorSymbols}
+                                        onChange={(v) =>
+                                            update({ generatorSymbols: v })
+                                        }
+                                    />
+                                }
+                            />
+                        </Group>
+                        <Group title="Tools">
+                            <Row
+                                icon={KeyRound}
+                                label="Password generator"
+                                onClick={() => nav.push("/generator")}
+                                right={
+                                    <ChevronRight
+                                        size={16}
+                                        className="text-muted"
+                                    />
+                                }
+                            />
+                        </Group>
+                        <Group title="Backup">
+                            <Row
+                                icon={Download}
+                                label="Export backup"
+                                hint="Encrypted file, needs your master password"
+                                onClick={handleExport}
+                            />
+                            <Row
+                                icon={Upload}
+                                label="Import backup"
+                                hint="Replaces the current vault"
+                                onClick={() => fileRef.current?.click()}
+                            />
+                            <Row
+                                icon={ExternalLink}
+                                label="Open in a tab"
+                                hint="Use this if importing closes the popup"
+                                onClick={() =>
+                                    chrome.tabs.create({
+                                        url: chrome.runtime.getURL(
+                                            "index.html",
                                         ),
                                     })
                                 }
-                                className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
-                                <option value={0}>Never</option>
-                                <option value={30}>30 seconds</option>
-                                <option value={60}>1 minute</option>
-                                <option value={120}>2 minutes</option>
-                            </select>
-                        }
-                    />
-                </Group>
-                <Group title="Autofill">
-                    <Row
-                        label="Inline suggestions"
-                        hint="Show a key icon in login fields"
-                        right={
-                            <Switch
-                                label="Inline suggestions"
-                                checked={settings.inlineSuggestions}
-                                onChange={(v) =>
-                                    update({ inlineSuggestions: v })
-                                }
                             />
-                        }
-                    />
-                    <Row
-                        label="Offer to save logins"
-                        hint="Ask after you sign in"
-                        right={
-                            <Switch
-                                label="Offer to save logins"
-                                checked={settings.offerToSave}
-                                onChange={(v) => update({ offerToSave: v })}
+                            <input
+                                ref={fileRef}
+                                type="file"
+                                accept="application/json"
+                                className="hidden"
+                                onChange={(e) => {
+                                    setPendingFile(e.target.files?.[0] || null);
+                                    e.target.value = "";
+                                }}
                             />
-                        }
-                    />
-                    <Row
-                        label="Never save list"
-                        hint={`${settings.neverSaveSites.length} site(s). Tap to clear`}
-                        onClick={() => nav.push("/never-save")}
-                        right={
-                            <ChevronRight size={16} className="text-muted" />
-                        }
-                    />
-                    <Row
-                        label="Keyboard shortcut"
-                        hint="Fill the login on this page. Tap to change it"
-                        onClick={() =>
-                            chrome.tabs.create({
-                                url: "chrome://extensions/shortcuts",
-                            })
-                        }
-                    />
-                </Group>
-                <Group title="Generated passwords">
-                    <Row
-                        label="Length"
-                        hint="Form password made in sign-up forms"
-                        right={
-                            <select
-                                value={settings.generatorLength}
-                                onChange={(e) =>
-                                    update({
-                                        generatorLength: Number(e.target.value),
-                                    })
-                                }
-                                className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
-                                {[12, 16, 20, 24, 32, 48].map((n) => (
-                                    <option key={n} value={n}>
-                                        {n} characters
-                                    </option>
-                                ))}
-                            </select>
-                        }
-                    />
-                    <Row
-                        label="Include symbols"
-                        hint="Turn off is a site rejects special characters"
-                        right={
-                            <Switch
-                                label="Include symbols"
-                                checked={settings.generatorSymbols}
-                                onChange={(v) =>
-                                    update({ generatorSymbols: v })
-                                }
+                        </Group>
+                        <Group title="Danger zone">
+                            <Row
+                                icon={Trash2}
+                                label="Erase vault"
+                                hint="Deletes all logins from this device"
+                                danger
+                                onClick={() => setEraseOpen(true)}
                             />
-                        }
-                    />
-                </Group>
-                <Group title="Tools">
-                    <Row
-                        icon={KeyRound}
-                        label="Password generator"
-                        onClick={() => nav.push("/generator")}
-                        right={
-                            <ChevronRight size={16} className="text-muted" />
-                        }
-                    />
-                </Group>
-                <Group title="Backup">
-                    <Row
-                        icon={Download}
-                        label="Export backup"
-                        hint="Encrypted file, needs your master password"
-                        onClick={handleExport}
-                    />
-                    <Row
-                        icon={Upload}
-                        label="Import backup"
-                        hint="Replaces the current vault"
-                        onClick={() => fileRef.current?.click()}
-                    />
-                    <Row
-                        icon={ExternalLink}
-                        label="Open in a tab"
-                        hint="Use this if importing closes the popup"
-                        onClick={() =>
-                            chrome.tabs.create({
-                                url: chrome.runtime.getURL("index.html"),
-                            })
-                        }
-                    />
-                    <input
-                        ref={fileRef}
-                        type="file"
-                        accept="application/json"
-                        className="hidden"
-                        onChange={(e) => {
-                            setPendingFile(e.target.files?.[0] || null);
-                            e.target.value = "";
-                        }}
-                    />
-                </Group>
-                <Group title="Danger zone">
-                    <Row
-                        icon={Trash2}
-                        label="Erase vault"
-                        hint="Deletes all logins from this device"
-                        danger
-                        onClick={() => setEraseOpen(true)}
-                    />
-                </Group>
+                        </Group>
+                    </>
+                )}
                 <p className="pb-2 text-center text-xs text-muted">
                     Version {chrome.runtime.getManifest().version}. Your data is
                     encrypted and stays on this device.

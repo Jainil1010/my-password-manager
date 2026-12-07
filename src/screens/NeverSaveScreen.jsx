@@ -8,6 +8,7 @@ import Input from "../ui/Input";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { siteKey } from "../lib/match";
+import { Delayed, ScreenSkeleton } from "../ui/skeletons";
 
 export default function NeverSaveScreen() {
     const toast = useToast();
@@ -39,7 +40,13 @@ export default function NeverSaveScreen() {
         toast(`${site} removed`);
     }
 
-    if (!sites) return null;
+    if (!sites) {
+        return (
+            <Delayed ms={120}>
+                <ScreenSkeleton title="Never-save list" />
+            </Delayed>
+        );
+    }
 
     return (
         <div className="flex h-full flex-col">
@@ -82,7 +89,7 @@ export default function NeverSaveScreen() {
                             <ShieldOff size={26} />
                         </div>
                         <p className="text-sm text-muted">
-                            No sites in hte list.
+                            No sites in the list.
                         </p>
                     </div>
                 ) : (
