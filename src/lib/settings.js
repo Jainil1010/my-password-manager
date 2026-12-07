@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
     clipboardClearSeconds: 30,
     allowPasswordCopy: true,
     theme: "system",
+    favicons: "browser",
 };
 
 export async function loadSettings() {

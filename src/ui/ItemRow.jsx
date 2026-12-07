@@ -1,5 +1,5 @@
-import Avatar from "./Avatar";
 import { itemName } from "../lib/items";
+import SiteIcon from "./SiteIcon";
 
 export default function ItemRow({ item, onOpen, action }) {
     return (
@@ -8,7 +8,7 @@ export default function ItemRow({ item, onOpen, action }) {
                 type="button"
                 onClick={onOpen}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <Avatar name={itemName(item)} />
+                <SiteIcon site={item.site} name={itemName(item)} />
                 <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">
                         {itemName(item)}

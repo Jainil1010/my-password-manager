@@ -6,7 +6,7 @@ export default defineManifest(({ mode }) => {
     return {
         manifest_version: 3,
         name: "My Password Manager",
-        version: "1.4.2",
+        version: "1.5.0",
         description:
             "A simple password manager. Your data is encrypted and stays on your device.",
         action: { default_popup: "index.html" },
@@ -17,10 +17,16 @@ export default defineManifest(({ mode }) => {
             "activeTab",
             "offscreen",
             "clipboardWrite",
+            "favicon",
         ],
         background: { service_worker: "src/background.js", type: "module" },
         content_scripts: [
-            { matches, js: ["src/content/inline.js"], run_at: "document_idle", all_frames: true },
+            {
+                matches,
+                js: ["src/content/inline.js"],
+                run_at: "document_idle",
+                all_frames: true,
+            },
         ],
         commands: {
             "fill-login": {

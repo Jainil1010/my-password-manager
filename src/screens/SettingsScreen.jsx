@@ -130,6 +130,28 @@ export default function SettingsScreen() {
                                     />
                                 }
                             />
+                            <Row
+                                label="Website icons"
+                                hint={
+                                    settings.favicons === "browser"
+                                        ? "Uses icons your browser already has. Nothing is sent anywhere."
+                                        : settings.favicons === "online"
+                                          ? "Asks an online icon service for every site you save. It can see which sites you use."
+                                          : "Letters only."
+                                }
+                                right={
+                                    <select
+                                        value={settings.favicons}
+                                        onChange={(e) =>
+                                            update({ favicons: e.target.value })
+                                        }
+                                        className="rounded-lg bg-raised px-2 py-1.5 text-xs outline-none">
+                                        <option value="browser">Browser</option>
+                                        <option value="online">Online</option>
+                                        <option value="off">Off</option>
+                                    </select>
+                                }
+                            />
                         </Group>
                         <Group title="Security">
                             <Row

@@ -9,11 +9,11 @@ import { fillItemOnTab } from "../lib/autofill";
 import ScreenHeader from "../ui/ScreenHeader";
 import IconButton from "../ui/IconButton";
 import { Copy, ExternalLink, Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
-import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { copyText, copySecret } from "../lib/clipboard";
 import { useNav } from "../lib/useNav";
+import SiteIcon from "../ui/SiteIcon";
 
 function Field({ label, children, actions }) {
     return (
@@ -29,7 +29,7 @@ function Field({ label, children, actions }) {
 
 export default function ItemDetailScreen() {
     const { id } = useParams();
-    const nav = useNav()
+    const nav = useNav();
     const toast = useToast();
     const tab = useActiveTab();
     const { getItem, deleteItem } = useVault();
@@ -42,7 +42,7 @@ export default function ItemDetailScreen() {
     const websiteUrl = toUrl(item.site);
 
     async function copy(text, label, secret = false) {
-        await (secret ? copySecret(text) : copyText(text))
+        await (secret ? copySecret(text) : copyText(text));
         toast(`${label} copied`);
     }
 
@@ -81,7 +81,11 @@ export default function ItemDetailScreen() {
             />
             <main className="flex-1 space-y-2 overflow-y-auto p-3">
                 <div className="flex flex-col items-center gap-2 py-3">
-                    <Avatar name={itemName(item)} size={56} />
+                    <SiteIcon
+                        site={item.size}
+                        name={itemName(item)}
+                        size={56}
+                    />
                     <p className="text-base font-semibold">{itemName(item)}</p>
                     <p className="text-xs text-muted">
                         {hostFromSite(item.site)}
@@ -124,7 +128,9 @@ export default function ItemDetailScreen() {
                             </IconButton>
                             <IconButton
                                 label="Copy password"
-                                onClick={() => copy(item.password, "Password", true)}>
+                                onClick={() =>
+                                    copy(item.password, "Password", true)
+                                }>
                                 <Copy size={17} />
                             </IconButton>
                         </>
@@ -149,7 +155,9 @@ export default function ItemDetailScreen() {
                     {hostFromSite(item.site)}
                 </Field>
                 {item.extraSites?.length > 0 && (
-                    <Field label='Also used on'>{item.extraSites.join(', ')}</Field>
+                    <Field label="Also used on">
+                        {item.extraSites.join(", ")}
+                    </Field>
                 )}
                 {item.notes && (
                     <div className="rounded-xl bg-surface px-3 py-2.5 border border-line">
