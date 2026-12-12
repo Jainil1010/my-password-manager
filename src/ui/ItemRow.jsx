@@ -8,7 +8,11 @@ export default function ItemRow({ item, onOpen, action }) {
                 type="button"
                 onClick={onOpen}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                <SiteIcon site={item.site} name={itemName(item)} />
+                <SiteIcon
+                    site={item.site}
+                    origin={item.origin}
+                    name={itemName(item)}
+                />
                 <span className="min-w-0">
                     <span className="block truncate text-sm font-medium">
                         {itemName(item)}

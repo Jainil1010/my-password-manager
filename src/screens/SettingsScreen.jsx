@@ -351,6 +351,19 @@ export default function SettingsScreen() {
                                 onClick={() => setEraseOpen(true)}
                             />
                         </Group>
+                        <Group title="Developer">
+                            <Row
+                                label="Icon test"
+                                hint="See which icon address work in your browser"
+                                onClick={() => nav.push("/icon-lab")}
+                                right={
+                                    <ChevronRight
+                                        size={16}
+                                        className="text-muted"
+                                    />
+                                }
+                            />
+                        </Group>
                     </>
                 )}
                 <p className="pb-2 text-center text-xs text-muted">

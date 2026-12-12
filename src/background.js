@@ -47,8 +47,8 @@ async function handleMessage(msg, sender) {
     if (sender.url?.startsWith(chrome.runtime.getURL("")))
         return handleExtensionPageMessage(msg);
     if (!sender.tab) return { ok: false };
-    const isTopFrame = sender.frameId === 0
-    if (!isTopFrame && !FRAME_MESSAGES.has(msg?.type)) return { ok: false }
+    const isTopFrame = sender.frameId === 0;
+    if (!isTopFrame && !FRAME_MESSAGES.has(msg?.type)) return { ok: false };
     const pageUrl = sender.url;
     if (!pageUrl || !isSecurePage(pageUrl)) return { ok: false };
     const tabId = sender.tab.id;
@@ -202,6 +202,14 @@ async function flash(text) {
     setTimeout(() => chrome.action.setBadgeText({ text: "" }), 2000);
 }
 
+const originOf = (url) => {
+    try {
+        return `${new URL(url).origin}/`;
+    } catch {
+        return null;
+    }
+};
+
 async function loginCaptured(pageUrl, tabId, msg) {
     const password = typeof msg.password === "string" ? msg.password : "";
     const username =
@@ -229,6 +237,7 @@ async function loginCaptured(pageUrl, tabId, msg) {
         site: key,
         username: username || sameLogin?.username || "",
         password,
+        origin: originOf(pageUrl),
     });
     return { ok: true };
 }
@@ -260,7 +269,12 @@ async function savePending(tabId) {
     ) {
         items = vault.items.map((i) =>
             i.id === pending.itemId
-                ? { ...i, password: pending.password, updatedAt: now }
+                ? {
+                      ...i,
+                      password: pending.password,
+                      origin: i.origin || pending.origin,
+                      updatedAt: now,
+                  }
                 : i,
         );
     } else {
@@ -269,6 +283,7 @@ async function savePending(tabId) {
             title: "",
             notes: "",
             site: pending.site,
+            origin: pending.origin,
             username: pending.username,
             password: pending.password,
             createdAt: now,

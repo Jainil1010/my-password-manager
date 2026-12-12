@@ -11,6 +11,7 @@ const NeverSaveScreen = lazy(() => import("./screens/NeverSaveScreen"));
 const ChangePasswordScreen = lazy(
     () => import("./screens/ChangePasswordScreen"),
 );
+const IconLabScreen = lazy(() => import("./screens/IconLabScreen"));
 
 export default function AppRoutes() {
     return (
@@ -34,6 +35,7 @@ export default function AppRoutes() {
                         path="/change-password"
                         element={<ChangePasswordScreen />}
                     />
+                    <Route path="/icon-lab" element={<IconLabScreen />} />
                 </Routes>
             </Suspense>
         </div>

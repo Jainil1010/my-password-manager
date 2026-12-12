@@ -82,7 +82,8 @@ export default function ItemDetailScreen() {
             <main className="flex-1 space-y-2 overflow-y-auto p-3">
                 <div className="flex flex-col items-center gap-2 py-3">
                     <SiteIcon
-                        site={item.size}
+                        site={item.site}
+                        origin={item.origin}
                         name={itemName(item)}
                         size={56}
                     />
